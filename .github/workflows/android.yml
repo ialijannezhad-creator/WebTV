@@ -1,5 +1,4 @@
 
-
 name: Build WebTV APK
 
 on:
@@ -30,25 +29,44 @@ jobs:
         run: |
           mkdir source
           unzip -q *.zip -d source
+
           PROJECT_DIR=$(find source -name settings.gradle -type f -printf '%h\n' | head -n 1)
+
           if [ -z "$PROJECT_DIR" ]; then
             echo "Project settings.gradle not found"
             exit 1
           fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Inspect Android 4.4 compatibility
+        run: |
+          echo "Checking WebView API compatibility..."
+
+          grep -R -n -B 5 -A 5 "setMixedContentMode" "$PROJECT_DIR/app/src/main/java" || true
+
+          echo "Checking other API 21 references..."
+
+          grep -R -n "setElevation\|setTranslationZ\|setClipToOutline" "$PROJECT_DIR/app/src/main/java" || true
+
+          echo "Compatibility inspection completed."
 
       - name: Prepare Android SDK
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+
           if [ -z "$SDKMANAGER" ]; then
             echo "sdkmanager not found"
             exit 1
           fi
+
           yes | "$SDKMANAGER" --licenses >/dev/null
+
           "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
-        run: gradle -p "$PROJECT_DIR" assembleDebug --no-daemon
+        run: |
+          gradle -p "$PROJECT_DIR" assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
