@@ -22,6 +22,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.xwalk.core.XWalkActivity;
 import org.xwalk.core.XWalkView;
+import org.xwalk.core.XWalkUIClient;
 
 import java.util.ArrayList;
 
@@ -94,6 +95,19 @@ public class MainActivity extends XWalkActivity {
     protected void onXWalkReady() {
         xWalkView = new XWalkView(this, this);
         xWalkView.setBackgroundColor(Color.WHITE);
+        xWalkView.setUIClient(new XWalkUIClient(xWalkView) {
+            @Override
+            public void onPageLoadStarted(XWalkView view, String url) {
+                if (status != null) status.setText("در حال بارگذاری: " + url);
+            }
+            @Override
+            public void onPageLoadStopped(XWalkView view, String url, LoadStatus loadStatus) {
+                if (status == null) return;
+                if (loadStatus == LoadStatus.FINISHED) status.setText("بارگذاری صفحه تمام شد");
+                else if (loadStatus == LoadStatus.FAILED) status.setText("بارگذاری ناموفق بود؛ احتمال مشکل DNS، شبکه یا سازگاری سایت");
+                else status.setText("بارگذاری متوقف شد");
+            }
+        });
         try {
             xWalkView.getSettings().setJavaScriptEnabled(true);
             xWalkView.getSettings().setDomStorageEnabled(true);
@@ -232,7 +246,7 @@ public class MainActivity extends XWalkActivity {
         sites.add(new Site("فیلیمو", "https://www.filimo.com/"));
         sites.add(new Site("فیلم‌نت", "https://filmnet.ir/"));
         sites.add(new Site("گپ‌فیلم", "https://gapfilm.ir/"));
-        sites.add(new Site("تلوبیون", "https://www.telewebion.com/"));
+        sites.add(new Site("تلوبیون", "https://telewebion.net/"));
         sites.add(new Site("روبیکا", "https://tv.rubika.ir/"));
         sites.add(new Site("آنتن", "https://www.anten.ir/"));
         try {
@@ -275,14 +289,14 @@ public class MainActivity extends XWalkActivity {
 
     @Override
     protected void onPause() {
-        if (xWalkView != null) xWalkView.pauseTimers();
+        if (xWalkView != null) { xWalkView.pauseTimers(); xWalkView.onHide(); }
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (xWalkView != null) xWalkView.resumeTimers();
+        if (xWalkView != null) { xWalkView.resumeTimers(); xWalkView.onShow(); }
     }
 
     @Override
