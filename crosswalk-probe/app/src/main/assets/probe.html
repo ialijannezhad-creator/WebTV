@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crosswalk Engine Test</title>
+<style>
+body{font-family:Arial,sans-serif;background:#101820;color:#f4f7fa;margin:0;padding:22px}
+h1{font-size:25px;margin:0 0 10px}
+p{font-size:16px;line-height:1.45}
+.box{background:#1d2d3a;border-radius:8px;padding:14px;margin:12px 0}
+a{display:block;color:#fff;background:#1769aa;text-decoration:none;padding:14px;margin:9px 0;border-radius:6px;font-size:17px}
+small{color:#b8c8d5;word-break:break-all}
+.good{color:#7ee0a0}.bad{color:#ffb27e}
+</style>
+</head>
+<body>
+<h1>WebTV Crosswalk Probe</h1>
+<p>این صفحه برای آزمایش موتور مرورگر مستقل روی Android 4.4 ساخته شده است.</p>
+<div class="box">
+<div id="engine">در حال شناسایی موتور...</div>
+<div id="features"></div>
+<small id="ua"></small>
+</div>
+<h2>آزمایش سایت‌ها</h2>
+<a href="https://www.filimo.com/">Filimo</a>
+<a href="https://filmnet.ir/">Filmnet</a>
+<a href="https://gapfilm.ir/">Gapfilm</a>
+<a href="https://www.telewebion.com/">Telewebion</a>
+<a href="https://tv.rubika.ir/">Rubika TV</a>
+<a href="https://www.anten.ir/">Anten</a>
+<script>
+(function(){
+ var ua=navigator.userAgent;
+ var engine=document.getElementById('engine');
+ var features=document.getElementById('features');
+ document.getElementById('ua').textContent=ua;
+ var es6=false, promise=typeof Promise!=='undefined', fetchApi=typeof fetch!=='undefined';
+ try{new Function('let x=1; const y=2; return x+y;');es6=true;}catch(e){}
+ engine.innerHTML='<b>Crosswalk page loaded</b><br>Chromium: '+(ua.match(/Chrome\/([0-9.]+)/)||['','unknown'])[1];
+ features.innerHTML='ES6 let/const: <span class="'+(es6?'good':'bad')+'">'+es6+'</span><br>Promise: <span class="'+(promise?'good':'bad')+'">'+promise+'</span><br>Fetch API: <span class="'+(fetchApi?'good':'bad')+'">'+fetchApi+'</span><br>WebGL: <span class="'+(!!window.WebGLRenderingContext?'good':'bad')+'">'+!!window.WebGLRenderingContext+'</span>';
+})();
+</script>
+</body>
+</html>
