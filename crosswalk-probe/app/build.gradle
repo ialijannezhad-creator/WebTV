@@ -33,3 +33,5 @@ dependencies {
     implementation 'com.moxtra:xwalk_core_library:23.53.589.4'
     implementation 'com.android.support:support-v4:28.0.0'
 }
+
+// WebTV launcher icon is defined in src/main/res/drawable/ic_webtv_launcher.xml.
