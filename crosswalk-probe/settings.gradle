@@ -10,6 +10,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url 'https://maven.moxtra.com/nexus/content/groups/public/' }
         maven { url 'https://download.01.org/crosswalk/releases/crosswalk/android/maven2/' }
     }
 }
