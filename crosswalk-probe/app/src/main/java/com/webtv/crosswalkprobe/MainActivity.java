@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.net.http.SslError;
+import android.webkit.ValueCallback;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +25,8 @@ import org.json.JSONObject;
 import org.xwalk.core.XWalkActivity;
 import org.xwalk.core.XWalkView;
 import org.xwalk.core.XWalkUIClient;
+import org.xwalk.core.XWalkResourceClient;
+import android.webkit.WebResourceResponse;
 
 import java.util.ArrayList;
 
@@ -32,6 +36,7 @@ public class MainActivity extends XWalkActivity {
     private LinearLayout siteBar;
     private TextView status;
     private final ArrayList<Site> sites = new ArrayList<Site>();
+    private final ArrayList<String> diagnostics = new ArrayList<String>();
     private SharedPreferences prefs;
 
     private static class Site {
@@ -95,6 +100,47 @@ public class MainActivity extends XWalkActivity {
     protected void onXWalkReady() {
         xWalkView = new XWalkView(this, this);
         xWalkView.setBackgroundColor(Color.WHITE);
+        xWalkView.setResourceClient(new XWalkResourceClient(xWalkView) {
+            @Override
+            public void onLoadStarted(XWalkView view, String url) {
+                addDiagnostic("LOAD START: " + url);
+                super.onLoadStarted(view, url);
+            }
+
+            @Override
+            public void onProgressChanged(XWalkView view, int progressInPercent) {
+                if (progressInPercent == 100) addDiagnostic("LOAD PROGRESS: 100%");
+                super.onProgressChanged(view, progressInPercent);
+            }
+
+            @Override
+            public void onLoadFinished(XWalkView view, String url) {
+                addDiagnostic("LOAD FINISHED: " + url);
+                super.onLoadFinished(view, url);
+            }
+
+            @Override
+            public void onReceivedLoadError(XWalkView view, int errorCode, String description, String failingUrl) {
+                addDiagnostic("LOAD ERROR " + errorCode + ": " + description + " | " + failingUrl);
+                if (status != null) runOnUiThread(new Runnable() {
+                    @Override public void run() { status.setText("خطای بارگذاری؛ گزارش را باز کن"); }
+                });
+                super.onReceivedLoadError(view, errorCode, description, failingUrl);
+            }
+
+            @Override
+            public void onReceivedSslError(XWalkView view, ValueCallback<Boolean> callback, SslError error) {
+                addDiagnostic("SSL ERROR: " + error.toString());
+                if (callback != null) callback.onReceiveValue(false);
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptLoadRequest(XWalkView view, String url) {
+                addDiagnostic("RESOURCE: " + url);
+                return super.shouldInterceptLoadRequest(view, url);
+            }
+        });
+
         xWalkView.setUIClient(new XWalkUIClient(xWalkView) {
             @Override
             public void onPageLoadStarted(XWalkView view, String url) {
@@ -157,6 +203,12 @@ public class MainActivity extends XWalkActivity {
             }
         });
         siteBar.addView(reload);
+
+        Button report = makeButton("گزارش");
+        report.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showDiagnostics(); }
+        });
+        siteBar.addView(report);
 
         Button home = makeButton("خانه");
         home.setOnClickListener(new View.OnClickListener() {
@@ -237,6 +289,7 @@ public class MainActivity extends XWalkActivity {
             return;
         }
         status.setText("در حال باز کردن: " + url);
+        addDiagnostic("NAVIGATE: " + url);
         xWalkView.load(url, null);
         xWalkView.requestFocus();
     }
@@ -246,7 +299,7 @@ public class MainActivity extends XWalkActivity {
         sites.add(new Site("فیلیمو", "https://www.filimo.com/"));
         sites.add(new Site("فیلم‌نت", "https://filmnet.ir/"));
         sites.add(new Site("گپ‌فیلم", "https://gapfilm.ir/"));
-        sites.add(new Site("تلوبیون", "https://telewebion.net/"));
+        sites.add(new Site("تلوبیون", "https://www.telewebion.com/"));
         sites.add(new Site("روبیکا", "https://tv.rubika.ir/"));
         sites.add(new Site("آنتن", "https://www.anten.ir/"));
         try {
@@ -269,6 +322,33 @@ public class MainActivity extends XWalkActivity {
             } catch (Exception ignored) { }
         }
         prefs.edit().putString("custom", arr.toString()).apply();
+    }
+
+    private void addDiagnostic(String message) {
+        synchronized (diagnostics) {
+            diagnostics.add(message);
+            while (diagnostics.size() > 100) diagnostics.remove(0);
+        }
+    }
+
+    private void showDiagnostics() {
+        StringBuilder report = new StringBuilder();
+        synchronized (diagnostics) {
+            for (String line : diagnostics) report.append(line).append("\\n\\n");
+        }
+        if (report.length() == 0) report.append("هنوز رویدادی ثبت نشده است.");
+        TextView text = new TextView(this);
+        text.setText(report.toString());
+        text.setTextIsSelectable(true);
+        text.setTextSize(12);
+        text.setPadding(dp(14), dp(12), dp(14), dp(12));
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(text);
+        new AlertDialog.Builder(this)
+                .setTitle("گزارش تشخیصی Crosswalk")
+                .setView(scroll)
+                .setPositiveButton("بستن", null)
+                .show();
     }
 
     private int dp(int value) {
