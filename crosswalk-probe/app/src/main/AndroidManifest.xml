@@ -11,6 +11,7 @@
     <application
         android:allowBackup="false"
         android:hardwareAccelerated="true"
+        android:icon="@drawable/ic_webtv_launcher"
         android:label="WebTV Crosswalk Probe"
         android:theme="@android:style/Theme.Holo.NoActionBar">
 
