@@ -1,0 +1,51 @@
+name: Build Crosswalk Probe APK
+
+on:
+  push:
+    branches: [crosswalk-probe]
+    paths:
+      - 'crosswalk-probe/**'
+      - '.github/workflows/crosswalk-probe.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Install Android SDK
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platforms;android-33" "build-tools;33.0.2"
+
+      - name: Build ARMv7 Crosswalk probe
+        run: gradle -p crosswalk-probe assembleDebug --no-daemon --stacktrace
+
+      - name: Inspect APK ABI and Crosswalk runtime
+        run: |
+          APK=crosswalk-probe/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          unzip -l "$APK" | grep -E 'lib/armeabi-v7a/libxwalkcore.so|classes.dex'
+          echo "APK size:"
+          du -h "$APK"
+
+      - name: Upload probe APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Crosswalk-ARMv7-Probe
+          path: crosswalk-probe/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
