@@ -32,14 +32,15 @@ public class MainActivity extends Activity {
     String u=r.getUrl().toString();
     if(u.startsWith("http://")||u.startsWith("https://")){home=false;return false;} return true;
    }
-   @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap b){home=u.startsWith("file:///android_asset/"); if(home) web.addJavascriptInterface(new Bridge(),"Nexora"); else web.removeJavascriptInterface("Nexora");}
+   @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap b){home=u.startsWith("file:///android_asset/"); /* Bridge remains installed; every method checks that Nexora is the active page. */}
   });
   setContentView(web); web.loadUrl("file:///android_asset/index.html");
  }
+ private boolean isNexoraPage(){String u=web==null?null:web.getUrl();return u!=null&&u.startsWith("file:///android_asset/");}
  private class Bridge {
-  @JavascriptInterface public void openUrl(String u){runOnUiThread(()->{if(u!=null&&(u.startsWith("https://")||u.startsWith("http://"))){home=false;web.loadUrl(u);}});}
-  @JavascriptInterface public void goHome(){runOnUiThread(()->{home=true;web.loadUrl("file:///android_asset/index.html");});}
-  @JavascriptInterface public void share(String value){runOnUiThread(()->{android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,value);startActivity(android.content.Intent.createChooser(i,"Share with"));});}
+  @JavascriptInterface public void openUrl(String u){runOnUiThread(()->{if(isNexoraPage()&&u!=null&&(u.startsWith("https://")||u.startsWith("http://"))){home=false;web.loadUrl(u);}});}
+  @JavascriptInterface public void goHome(){runOnUiThread(()->{if(isNexoraPage()){home=true;web.loadUrl("file:///android_asset/index.html");}});}
+  @JavascriptInterface public void share(String value){runOnUiThread(()->{if(!isNexoraPage())return;android.content.Intent i=new android.content.Intent(android.content.Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(android.content.Intent.EXTRA_TEXT,value);startActivity(android.content.Intent.createChooser(i,"Share with"));});}
  }
  @Override public void onBackPressed(){if(web!=null&&!home&&web.canGoBack())web.goBack();else if(!home){home=true;web.loadUrl("file:///android_asset/index.html");}else super.onBackPressed();}
  @Override protected void onDestroy(){if(web!=null){web.stopLoading();web.setWebChromeClient(null);web.setWebViewClient(null);web.destroy();}super.onDestroy();}
