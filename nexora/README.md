@@ -1,21 +1,24 @@
-# Nexora for Android
+# Nexora 2.0 for Android
 
-A portrait-first streaming hub built with a native Android WebView host and a local HTML/CSS/JavaScript interface.
+Nexora is a portrait-first entertainment hub with a local Android WebView host.
 
-## Features
-- Modern dark cinematic home screen
-- Featured destinations: Filimo, Filmnet, Gapfilm, Telewebion, Rubika and Anten
+## Nexora 2.0
+- Unified entertainment dashboard for featured streaming destinations
 - Search and category filters
-- Add custom websites locally
-- JavaScript and DOM Storage enabled
-- Built-in WebView navigation and Android back handling
+- Local favorites and custom website shortcuts
+- New browser launch page with URL and web search input
+- Local recent-website history (up to 8 entries)
+- Native in-app browser controls: Back, Reload and Nexora Home
+- Persian and English interface
+- Dark cinematic interface, optimized for a lightweight WebView experience
 - No Firebase or app backend
 
 ## Build
-Open this folder as an Android Gradle project in Android Studio, or run gradle assembleDebug.
+Run `gradle assembleDebug` from this folder, or use the GitHub Actions workflow. The workflow publishes the APK as the `Nexora-debug` artifact.
 
-The GitHub Actions workflow builds a debug APK and publishes it as the Nexora-debug artifact.
-
-Package: com.ilya.nexora  
+Package: `com.ilya.nexora`  
+Version: `2.0.0`  
 Minimum Android: 6.0 (API 23)  
 Target SDK: 35
+
+Note: Website playback, sign-in, DRM and embedded media support depend on each provider and the Android System WebView. Nexora provides access to third-party websites and does not host their content.
