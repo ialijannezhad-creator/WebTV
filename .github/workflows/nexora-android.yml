@@ -2,7 +2,7 @@ name: Build Nexora Android
 on:
   workflow_dispatch:
   push:
-    branches: [nexora-android]
+    branches: [nexora-android, nexora-2.0]
     paths:
       - 'nexora/**'
       - '.github/workflows/nexora-android.yml'
