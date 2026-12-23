@@ -14,7 +14,12 @@ public class MainActivity extends Activity {
   web=new WebView(this); web.setBackgroundColor(android.graphics.Color.rgb(8,12,27));
   WebSettings s=web.getSettings();
   s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true);
-  s.setLoadsImagesAutomatically(true); s.setMediaPlaybackRequiresUserGesture(true);\n  s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);\n  if (android.os.Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
+  s.setLoadsImagesAutomatically(true);
+  s.setMediaPlaybackRequiresUserGesture(true);
+  s.setAllowFileAccess(true);
+  s.setAllowFileAccessFromFileURLs(false);
+  s.setAllowUniversalAccessFromFileURLs(false);
+  if (android.os.Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
   s.setSupportZoom(false); s.setBuiltInZoomControls(false); s.setDisplayZoomControls(false);
   s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.addJavascriptInterface(new Bridge(),"Nexora");
